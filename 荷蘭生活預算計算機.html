@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>荷蘭打工度假 · 生活預算計算機</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f4ef;
+    color: #1a1a18;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e0d8;
+    padding: 2rem;
+    max-width: 560px;
+    width: 100%;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a1a18;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #73726c;
+    margin-bottom: 1.6rem;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888780;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 1.4rem 0 0.7rem;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .row label {
+    font-size: 14px;
+    color: #2c2c2a;
+    flex: 1;
+  }
+  .row input[type=range] {
+    width: 120px;
+    flex-shrink: 0;
+    accent-color: #185FA5;
+    cursor: pointer;
+  }
+  .val {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1a18;
+    min-width: 90px;
+    text-align: right;
+  }
+  .result-card {
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 1.2rem;
+    background: #f5f4ef;
+    border: 1px solid #d3d1c7;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 4px 0;
+    color: #2c2c2a;
+  }
+  .result-row.divider {
+    border-top: 1px solid #d3d1c7;
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+  .result-row.big { font-weight: 600; font-size: 15px; }
+  .months-bar { margin-top: 1.2rem; }
+  .bar-label { font-size: 12px; color: #73726c; margin-bottom: 6px; }
+  .bar-track { height: 10px; background: #e2e0d8; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: #185FA5; transition: width 0.3s, background 0.3s; }
+  .months-num { font-size: 13px; color: #5f5e5a; margin-top: 6px; }
+  .verdict {
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .verdict.ok { background: #eaf3de; color: #27500a; }
+  .verdict.warn { background: #faeeda; color: #633806; }
+  .verdict.bad { background: #fcebeb; color: #791f1f; }
+  .divider-line { border: none; border-top: 1px solid #e2e0d8; margin: 1.4rem 0 0; }
+  .footer { font-size: 11px; color: #b4b2a9; margin-top: 1rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>荷蘭打工度假 · 預算計算機</h1>
+  <p class="subtitle">拖動滑桿，即時試算每月結餘與還款時程</p>
+
+  <div class="section-title">荷蘭收入（每月）</div>
+  <div class="row">
+    <label>稅後月薪</label>
+    <input type="range" id="income" min="1400" max="2200" step="50" value="1600" oninput="calc()">
+    <span class="val" id="income-val">€1,600</span>
+  </div>
+  <div class="row">
+    <label>遠端接案 / 副業</label>
+    <input type="range" id="side" min="0" max="500" step="50" value="0" oninput="calc()">
+    <span class="val" id="side-val">€0</span>
+  </div>
+
+  <div class="section-title">每月支出</div>
+  <div class="row">
+    <label>住宿</label>
+    <input type="range" id="rent" min="500" max="1200" step="50" value="700" oninput="calc()">
+    <span class="val" id="rent-val">€700</span>
+  </div>
+  <div class="row">
+    <label>食物（自炊為主）</label>
+    <input type="range" id="food" min="100" max="400" step="25" value="200" oninput="calc()">
+    <span class="val" id="food-val">€200</span>
+  </div>
+  <div class="row">
+    <label>交通</label>
+    <input type="range" id="transport" min="50" max="200" step="10" value="100" oninput="calc()">
+    <span class="val" id="transport-val">€100</span>
+  </div>
+  <div class="row">
+    <label>其他雜支</label>
+    <input type="range" id="misc" min="50" max="300" step="25" value="100" oninput="calc()">
+    <span class="val" id="misc-val">€100</span>
+  </div>
+
+  <div class="section-title">還款設定</div>
+  <div class="row">
+    <label>每月還款（台幣）</label>
+    <input type="range" id="repay" min="5000" max="30000" step="1000" value="20000" oninput="calc()">
+    <span class="val" id="repay-val">NT$20,000</span>
+  </div>
+
+  <div class="result-card">
+    <div class="result-row"><span>總收入</span><span id="r-income">—</span></div>
+    <div class="result-row"><span>總支出（含還款）</span><span id="r-expense">—</span></div>
+    <div class="result-row divider big"><span>每月剩餘</span><span id="r-left">—</span></div>
+  </div>
+
+  <div class="months-bar">
+    <div class="bar-label">還清 NT$150,000 預估時程</div>
+    <div class="bar-track"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+    <div class="months-num" id="months-label">—</div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <hr class="divider-line">
+  <p class="footer">1 EUR ≈ NT$35 · 保守估算，實際收入可能更高</p>
+</div>
+
+<script>
+const EUR_TWD = 35;
+
+function calc() {
+  const income = +document.getElementById('income').value;
+  const side = +document.getElementById('side').value;
+  const rent = +document.getElementById('rent').value;
+  const food = +document.getElementById('food').value;
+  const transport = +document.getElementById('transport').value;
+  const misc = +document.getElementById('misc').value;
+  const repayTWD = +document.getElementById('repay').value;
+
+  document.getElementById('income-val').textContent = '€' + income.toLocaleString();
+  document.getElementById('side-val').textContent = '€' + side;
+  document.getElementById('rent-val').textContent = '€' + rent;
+  document.getElementById('food-val').textContent = '€' + food;
+  document.getElementById('transport-val').textContent = '€' + transport;
+  document.getElementById('misc-val').textContent = '€' + misc;
+  document.getElementById('repay-val').textContent = 'NT$' + repayTWD.toLocaleString();
+
+  const totalIncome = (income + side) * EUR_TWD;
+  const totalExpense = (rent + food + transport + misc) * EUR_TWD + repayTWD;
+  const left = totalIncome - totalExpense;
+
+  document.getElementById('r-income').textContent = 'NT$' + Math.round(totalIncome).toLocaleString();
+  document.getElementById('r-expense').textContent = 'NT$' + Math.round(totalExpense).toLocaleString();
+
+  const leftEl = document.getElementById('r-left');
+  leftEl.textContent = (left >= 0 ? '+' : '') + 'NT$' + Math.round(left).toLocaleString();
+  leftEl.style.color = left >= 0 ? '#27500a' : '#a32d2d';
+
+  const monthsFromMonth3 = Math.ceil(150000 / repayTWD);
+  const totalMonths = 2 + monthsFromMonth3;
+  const pct = Math.min(100, (monthsFromMonth3 / 12) * 100);
+  const barEl = document.getElementById('bar');
+  barEl.style.width = pct + '%';
+  barEl.style.background = pct <= 75 ? '#185FA5' : '#a32d2d';
+  document.getElementById('months-label').textContent =
+    '從第 3 個月開始還，共需 ' + monthsFromMonth3 + ' 個月 → 抵荷第 ' + totalMonths + ' 個月還清';
+
+  const verdictEl = document.getElementById('verdict');
+  if (left >= 5000) {
+    verdictEl.className = 'verdict ok';
+    verdictEl.textContent = '還款後每月還有 NT$' + Math.round(left).toLocaleString() + ' 的緩衝，非常健康！這個還款金額完全沒問題。';
+  } else if (left >= 0) {
+    verdictEl.className = 'verdict warn';
+    verdictEl.textContent = '剛好打平或小有剩餘，可以執行但稍微緊繃。建議副業接案多補一點，或住宿找便宜一點的合租。';
+  } else {
+    verdictEl.className = 'verdict bad';
+    verdictEl.textContent = '目前設定下每月缺口 NT$' + Math.round(-left).toLocaleString() + '。試試調低還款金額、降低住宿費，或拉高副業收入。';
+  }
+}
+
+calc();
+</script>
+</body>
+</html>
